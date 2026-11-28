@@ -55,24 +55,17 @@ require("lualine").setup({
             "diff",
             "diagnostics",
         },
-        lualine_c = { "filename", require("lsp-status").status },
+        lualine_c = { "filename" },
         lualine_x = {
             {
-                function()
-                    local ignored = { augment = true, copilot = true, ["GitHub Copilot"] = true, ["Augment Server"] = true }
-                    local clients = vim.lsp.get_clients({ bufnr = 0 })
-                    local names = {}
-                    for _, c in ipairs(clients) do
-                        if not ignored[c.name] then names[#names + 1] = c.name end
-                    end
-                    if #names == 0 then return "" end
-                    return " " .. table.concat(names, " ")
-                end,
+                "lsp_status",
+                icon = "",
+                ignore_lsp = { "copilot", "GitHub Copilot" },
                 color = "String",
             },
             {
                 function()
-                    local ignored = { augment = true, copilot = true, ["GitHub Copilot"] = true, ["Augment Server"] = true }
+                    local ignored = { copilot = true, ["GitHub Copilot"] = true }
                     local names = {}
                     for name in pairs(lsp_failed) do
                         if not ignored[name] then names[#names + 1] = name end

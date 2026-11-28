@@ -1,10 +1,6 @@
 -- Nvim LSP configuration
-local lsp_status = require("lsp-status")
-lsp_status.register_progress()
-
 -- Generic LSP bindings
 local on_attach = function(client, bufnr)
-    lsp_status.on_attach(client)
     local opts = { noremap = true, silent = true }
 
     vim.api.nvim_buf_set_keymap(bufnr, "n", "gd", "<cmd>lua vim.lsp.buf.definition()<CR>", opts)
@@ -22,7 +18,7 @@ local on_attach = function(client, bufnr)
 end
 
 -- setting up the elixir language server
-local capabilities = vim.tbl_extend("keep", require("cmp_nvim_lsp").default_capabilities(), lsp_status.capabilities)
+local capabilities = require("cmp_nvim_lsp").default_capabilities()
 
 -- Installer for LSP servers
 require("mason").setup()

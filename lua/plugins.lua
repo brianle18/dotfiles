@@ -113,6 +113,14 @@ require("lazy").setup({
     -- Latex support
     "lervag/vimtex",
 
+    -- Live Typst preview in the browser
+    {
+        "chomosuke/typst-preview.nvim",
+        ft = "typst",
+        version = "1.*",
+        opts = {},
+    },
+
     -- File viewer
     {
         "nvim-tree/nvim-tree.lua",
@@ -142,7 +150,7 @@ require("lazy").setup({
     {
         "iamcco/markdown-preview.nvim",
         cmd = { "MarkdownPreviewToggle", "MarkdownPreview", "MarkdownPreviewStop" },
-        build = "cd app && npm install",
+        build = "cd app && npm install --no-package-lock --no-save",
         init = function()
             vim.g.mkdp_filetypes = { "markdown" }
         end,
@@ -180,9 +188,6 @@ require("lazy").setup({
             inlay_hints = { enabled = false },
         },
     },
-    {
-        "nvim-lua/lsp-status.nvim",
-    },
 
     -- Linter
     {
@@ -202,7 +207,7 @@ require("lazy").setup({
     },
 
     -- Formatters
-    "jose-elias-alvarez/null-ls.nvim",
+    "nvimtools/none-ls.nvim",
     "MunifTanjim/prettier.nvim",
     "stevearc/conform.nvim",
 
@@ -293,55 +298,27 @@ require("lazy").setup({
         },
     },
 
-    -- Avante (AI)
+    -- OpenCode integration
     {
-        "yetone/avante.nvim",
-        event = "VeryLazy",
-        lazy = false,
-        version = false, -- Set this to "*" to always pull the latest release version, or set it to false to update to the latest code changes.
-        build = 'cargo build --release --features=luajit -p avante-tokenizers -p avante-templates -p avante-repo-map -p avante-html2md && for f in target/release/libavante_*.dylib; do cp "$f" "lua/$(basename $f | sed s/^lib//g | sed s/.dylib/.so/g)"; done',
-        -- build = "powershell -ExecutionPolicy Bypass -File Build.ps1 -BuildFromSource false" -- for windows
+        "sudo-tee/opencode.nvim",
         dependencies = {
-            "nvim-treesitter/nvim-treesitter",
-            "stevearc/dressing.nvim",
-            "nvim-lua/plenary.nvim",
-            "MunifTanjim/nui.nvim",
-            --- The below dependencies are optional,
-            "echasnovski/mini.pick", -- for file_selector provider mini.pick
-            "nvim-telescope/telescope.nvim", -- for file_selector provider telescope
-            "hrsh7th/nvim-cmp", -- autocompletion for avante commands and mentions
-            "ibhagwan/fzf-lua", -- for file_selector provider fzf
-            "nvim-tree/nvim-web-devicons", -- or echasnovski/mini.icons
-            "zbirenbaum/copilot.lua", -- for providers='copilot'
-            "folke/snacks.nvim",
-            -- {
-            -- -- support for image pasting
-            -- "HakonHarnes/img-clip.nvim",
-            -- event = "VeryLazy",
-            -- opts = {
-            --     -- recommended settings
-            --     default = {
-            --         embed_image_as_base64 = false,
-            --         prompt_for_file_name = false,
-            --         drag_and_drop = {
-            --             insert_mode = true,
-            --         },
-            --         -- required for Windows users
-            --         use_absolute_path = true,
-            --     },
-            -- },
-            -- },
-            {
-                -- Make sure to set this up properly if you have lazy=true
-                "MeanderingProgrammer/render-markdown.nvim",
-                opts = {
-                    file_types = { "markdown", "Avante" },
-                },
-                ft = { "markdown", "Avante" },
-            },
+            "nvim-telescope/telescope.nvim",
+            "hrsh7th/nvim-cmp",
+            "MeanderingProgrammer/render-markdown.nvim",
+        },
+        opts = {
+            preferred_picker = "telescope",
         },
     },
-    { "augmentcode/augment.vim" },
+
+    -- Markdown rendering
+    {
+        "MeanderingProgrammer/render-markdown.nvim",
+        opts = {
+            file_types = { "markdown", "opencode_output" },
+        },
+        ft = { "markdown", "opencode_output" },
+    },
 
     -- Trailing whitespace
     {

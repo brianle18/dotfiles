@@ -13,7 +13,7 @@ Personal Neovim configuration. Requires Neovim 0.12+.
 | `lua/colours.lua` | Colorscheme + statusline (lualine) |
 | `lua/ts.lua` | Treesitter config + textobjects + dotenv detection |
 | `lua/mappings.lua` | Core keymaps |
-| `lua/autocomplete.lua` | Copilot + Avante AI setup |
+| `lua/autocomplete.lua` | Copilot setup |
 | `lua/diag.lua` | Diagnostic display config |
 | `lua/search.lua` | Telescope + NvimTree + Oil config |
 | `lua/snippet.lua` | LuaSnip + nvim-cmp completion |
@@ -22,8 +22,6 @@ Personal Neovim configuration. Requires Neovim 0.12+.
 | `lua/elixir.lua` | Elixir specific config |
 | `lua/languages.lua` | Misc language config |
 | `lua/sql.lua` | SQL / dadbod config |
-| `lua/ai_tools.lua` | AI tool helpers |
-| `lua/mcp_servers.lua` | MCP server definitions |
 | `lua/telescope_multigrep.lua` | Custom multi-grep picker |
 | `lua/lualine_python.lua` | Custom lualine Python component |
 | `after/ftplugin/sql.lua` | Force treesitter active for SQL buffers |
@@ -109,9 +107,33 @@ gruvbox-material (hard dark).
 | Right Y | Scroll percentage |
 | Right Z | Line/column |
 
-LSP status icons: server, linter, formatter (Nerd Font / devicons). Copilot and Augment are hidden from the statusline.
+LSP status icons: server, linter, formatter (Nerd Font / devicons). The statusline hides Copilot.
 
 ## Treesitter
+
+### Native configuration test
+
+The native configuration is active in `init.lua`:
+
+```lua
+-- require("ts")
+require("ts_native")
+```
+
+To restore the existing configuration, uncomment `require("ts")` and comment out `require("ts_native")`.
+The native configuration lives in `lua/ts_native.lua`.
+Restart Neovim to switch configurations.
+
+The native configuration uses `vim.treesitter.start()` for highlighting and injections.
+It keeps `nvim-treesitter` for parsers and queries.
+It keeps the textobject, comment, and rainbow delimiter plugins.
+It preserves the existing textobject mappings and dotenv detection.
+LaTeX highlighting stays disabled.
+Files without an installed parser keep Vim syntax highlighting.
+Install missing parsers with `:TSInstall <language>`.
+The test does not install or update parsers automatically.
+
+### Existing configuration
 
 Parsers auto-installed. The following are explicitly ensured:
 
@@ -168,10 +190,6 @@ Sources (in priority order): LSP → LuaSnip → buffer → vim-dadbod-completio
 ### Copilot
 
 - `<C-J>` (insert) — accept suggestion (Tab map disabled to avoid cmp conflict)
-
-### Avante
-
-Agentic AI assistant using Azure OpenAI (gpt-4o). MCP tools are available via mcphub.nvim and injected into the Avante system prompt automatically.
 
 ## Key Mappings
 
@@ -274,7 +292,6 @@ Use `[c` / `]c` (vim built-in) to jump between conflict hunks.
 | noice.nvim | UI for messages, cmdline, popupmenu |
 | nvim-notify | Toast notifications |
 | Copilot | AI completion |
-| Avante | AI assistant (agentic) |
 | mcphub.nvim | MCP server manager |
 | vim-dadbod + UI | SQL database client |
 | obsidian.nvim | Obsidian vault integration |
@@ -299,5 +316,4 @@ Use `[c` / `]c` (vim built-in) to jump between conflict hunks.
 - Python SQL injection highlights SQL inside `pd.read_sql(...)`, `cursor.execute(...)`, and string literals matching SELECT/INSERT/UPDATE/DELETE patterns.
 - Dotenv files (`.env.*`) use the bash treesitter parser.
 - dbt `gs` keybinding uses `workspace/executeCommand` via dbtls directly (not `vim.lsp.buf.execute_command`) to avoid broadcasting to other LSP clients.
-- Avante MCP tools are injected from mcphub into the system prompt at request time.
 - `\fg` multi-grep: type search term, then two spaces, then a file glob to scope the search.
