@@ -1,57 +1,115 @@
-# Neovim Config
+# Neovim Config (`hc-branch`)
 
 Personal Neovim configuration. Requires Neovim 0.12+.
+
+This README describes **`hc-branch`**, a personal fork of `main`.
+`main` is maintained separately and has its own README.
+Changes from this branch are merged into `main` occasionally.
+See [Differences from `main`](#differences-from-main) before merging in either direction.
+
+Leader is the default `\`.
+
+## Differences from `main`
+
+| Area | `hc-branch` | `main` |
+|------|-------------|--------|
+| Editor options | `lua/options.lua`: absolute line numbers, `termguicolors` off | No `options.lua` |
+| Line number keys | `\l` toggles numbers on/off; `\tl` toggles relative/absolute | `\l` toggles number + relative together |
+| Copilot | `autocomplete.lua` not loaded: no `<C-J>` accept map | `<C-J>` accepts a suggestion |
+| Python formatting | `ruff_fix` → `ruff_organize_imports` → `ruff_format` on save | `ruff_format` only |
+| JS/TS formatting | Biome through conform; none-ls / null-ls disabled | none-ls format-on-save |
+| OpenCode | Removed | `opencode.nvim` installed |
+| Obsidian | `obsidian.nvim` disabled (`\fo` does nothing) | Enabled |
+| NvimTree | Sorted by filetype, folders first | Default sort |
+
+Merge `README.md` by hand. Each branch keeps its own README.
+
+## Load order (`init.lua`)
+
+```lua
+require("plugins")            -- lazy.nvim specs
+require("colours")            -- colorscheme + lualine
+require("options")            -- editor options (hc-branch only)
+require("mappings")
+require("diag")
+require("lsp")
+require("linting")
+require("ts_native")          -- native Tree-sitter (ts.lua is the old config)
+require("search")
+require("telescope_multigrep")
+require("lualine_python")
+require("format")
+require("snippet")
+require("frontend")
+require("elixir")
+require("languages")
+require("sql")
+require("images")
+require("csv_freeze")
+```
+
+The following files exist but are **not loaded**: `coc.lua`, `ts.lua`, `autocomplete.lua`, `vimtex.lua`, `mcp_servers.lua`.
 
 ## Structure
 
 | File | Purpose |
 |------|---------|
 | `lua/plugins.lua` | Plugin list (lazy.nvim) |
+| `lua/options.lua` | Editor options: line numbers, `termguicolors` |
+| `lua/colours.lua` | Colorscheme + statusline (lualine) |
+| `lua/mappings.lua` | Core keymaps |
+| `lua/diag.lua` | Diagnostic display, lsp_lines, LSP messages through nvim-notify |
 | `lua/lsp.lua` | LSP server configs (native `vim.lsp` API) |
 | `lua/linting.lua` | Linter config (nvim-lint) |
-| `lua/format.lua` | Formatter config (conform.nvim) |
-| `lua/colours.lua` | Colorscheme + statusline (lualine) |
-| `lua/ts.lua` | Treesitter config + textobjects + dotenv detection |
-| `lua/mappings.lua` | Core keymaps |
-| `lua/autocomplete.lua` | Copilot setup |
-| `lua/diag.lua` | Diagnostic display config |
-| `lua/search.lua` | Telescope + NvimTree + Oil config |
-| `lua/snippet.lua` | LuaSnip + nvim-cmp completion |
-| `lua/coc.lua` | CoC (legacy, used for Elixir) |
-| `lua/frontend.lua` | JS/TS specific config |
-| `lua/elixir.lua` | Elixir specific config |
-| `lua/languages.lua` | Misc language config |
-| `lua/sql.lua` | SQL / dadbod config |
+| `lua/format.lua` | Indentation options + formatter config (conform.nvim) |
+| `lua/ts_native.lua` | Native Tree-sitter highlighting, textobjects, dotenv detection, Comment.nvim |
+| `lua/search.lua` | Search options, Telescope, NvimTree, Oil |
 | `lua/telescope_multigrep.lua` | Custom multi-grep picker |
 | `lua/lualine_python.lua` | Custom lualine Python component |
-| `after/ftplugin/sql.lua` | Force treesitter active for SQL buffers |
+| `lua/snippet.lua` | LuaSnip + nvim-cmp completion |
+| `lua/frontend.lua` | nx.nvim + prettier.nvim |
+| `lua/elixir.lua` | Elixir specific config |
+| `lua/languages.lua` | Misc language globals |
+| `lua/sql.lua` | Disables diagnostic virtual text (dadbod notes kept as comments) |
+| `lua/images.lua` | `:ImageUrl`: view images from URLs |
+| `lua/csv_freeze.lua` | `:CsvFreezeColumn`: frozen leading CSV column(s) |
+| `lua/ts.lua` | Old nvim-treesitter config (not loaded) |
+| `lua/coc.lua` | CoC config (not loaded) |
+| `lua/autocomplete.lua` | Copilot `<C-J>` accept map (not loaded) |
+| `lua/vimtex.lua` | vimtex config (not loaded) |
+| `lua/mcp_servers.lua` | mcphub extensions (all commented out) |
+| `after/ftplugin/sql.lua` | Force Tree-sitter active for SQL buffers |
 | `after/syntax/sql.vim` | Jinja vim-regex syntax (disabled) |
 | `after/queries/python/injections.scm` | SQL injection into Python strings |
-| `after/queries/sql/injections.scm` | SQL treesitter query extensions |
+| `after/queries/sql/{highlights,injections}.scm` | SQL Tree-sitter query extensions |
+| `after/queries/jinja/injections.scm` | Jinja injections |
+| `after/queries/elixir/injections.scm` | Elixir injections |
+| `.tool-versions` | asdf runtime versions (nodejs, rust, python, lua, lua-language-server) |
 
 ## LSPs
 
-Uses Neovim 0.12 native LSP API (`vim.lsp.config` / `vim.lsp.enable`) — no lspconfig dependency.
+Uses the Neovim 0.12 native LSP API (`vim.lsp.config` / `vim.lsp.enable`). Mason is set up for installing servers. `ensure_installed` is commented out.
 
-| Language | Server | Notes |
-|----------|--------|-------|
-| Elixir | elixirls | Manual binary path required |
-| TypeScript/JavaScript | ts_ls, biome | ts_ls for types, biome for lint/format |
-| Python | basedpyright, ruff | Both active simultaneously |
-| Lua | lua_ls | Neovim runtime-aware (LuaJIT, VIMRUNTIME library) |
-| Ruby | ruby_lsp | `ruby-lsp` binary, roots at Gemfile |
-| Bash | bashls | Also handles `.env.*` files |
-| SQL | sqlls | Disabled by default |
-| dbt | dbtls | Disabled by default; roots at `dbt_project.yml` |
+| Language | Server | Status / notes |
+|----------|--------|----------------|
+| Elixir | elixirls | Enabled; `cmd` is a hard-coded absolute path to `language_server.sh` |
+| TypeScript | tsc (`tsc --lsp --stdio`) | Enabled; `ts_ls` is commented out |
+| JS/TS | biome | Configured, **not enabled** (Biome is used through conform and nvim-lint) |
+| Python | basedpyright, ruff | Both enabled; basedpyright uses `.venv` |
+| Lua | lua_ls | Neovim runtime-aware (LuaJIT, `VIMRUNTIME` library) |
+| Ruby | ruby_lsp | Roots at `Gemfile` |
+| Bash | bashls | `sh`, `bash`, `env` filetypes |
+| SQL | sqlls | Configured, disabled |
+| dbt | dbtls | Configured, disabled; roots at `dbt_project.yml` |
 | HTML | html | |
 | Vimscript | vimls | |
 | Dockerfile | dockerls | |
-| GraphQL | graphql | Also attaches to TSX/TS files |
+| GraphQL | graphql | Also attaches to TS/TSX/JSX |
 | Typst | tinymist | |
 | GitHub Actions | gh_actions_ls | YAML files |
 | Copilot | copilot | Native LSP client |
 
-### LSP Keymaps (all buffers with LSP attached)
+### LSP keymaps (buffer-local, on attach)
 
 | Key | Action |
 |-----|--------|
@@ -60,88 +118,75 @@ Uses Neovim 0.12 native LSP API (`vim.lsp.config` / `vim.lsp.enable`) — no lsp
 | `gi` | Go to implementation |
 | `gr` | References |
 | `K` | Hover docs |
-| `<C-k>` | Signature help |
+| `<C-k>` | Signature help (shadows window-up in LSP buffers) |
 | `\cr` | Rename symbol |
 | `\gca` | Code action |
-| `\cf` | Format buffer |
+| `\cf` | Format buffer (calls the removed `vim.lsp.buf.formatting()`; see Known issues) |
 | `\cd` | Open diagnostics float |
 | `[d` / `]d` | Prev / next diagnostic |
 
-## Linters
+## Linters (nvim-lint)
 
-| Language | Linter |
+| Filetype | Linter |
 |----------|--------|
-| JavaScript/TypeScript | biomejs |
+| JavaScript / TypeScript / JSON / JSONC | biomejs (project-local `node_modules/.bin/biome` preferred; runs from the nearest `biome.json`) |
 | Python | mypy, ruff |
-| Dotenv (`.env.*`) | dotenv_linter |
-| SQL | sqlfluff (disabled) |
+| `env` | dotenv_linter |
+| SQL | sqlfluff (configured for Snowflake, disabled) |
 
-Linting runs on `BufEnter`, `BufWritePost`, and `InsertLeave`. Manual trigger: `\lf`.
+Linting runs on `BufEnter`, `BufWritePost` and `InsertLeave`. Manual trigger: `\lf`.
 
-## Formatters
+## Formatters (conform.nvim)
 
-| Language | Formatter |
+| Filetype | Formatter |
 |----------|-----------|
 | Lua | stylua (4-space indent) |
 | JSON | jq |
-| Elixir | mix format (roots at `.envrc`) |
-| Python | ruff_format |
+| Elixir | `mix format` (cwd = nearest `.envrc`) |
+| Python | ruff_fix → ruff_organize_imports → ruff_format |
 | Typst | prettypst |
-| JavaScript/TypeScript | prettierd |
+| JS / JSX / TS / TSX | biome (project-local binary) |
 | All files | injected-language formatting, trim whitespace |
 
-Format on save is enabled with a 10 second timeout (`lsp_format = "fallback"`).
+Format on save is on, with a 10 s timeout and `lsp_format = "fallback"`.
+`prettier.nvim` (prettierd) is still set up in `frontend.lua`. It needs none-ls, and none-ls is disabled on this branch, so in practice prettierd does not format anything.
+
+Indentation: 4 spaces, `expandtab`, `smartindent`, `wrap` on.
 
 ## Theme
 
-gruvbox-material (hard dark).
+gruvbox-material (hard, dark background) with `termguicolors` **off** (`options.lua`).
+tokyonight is installed as an alternative. Preview colorschemes with `\ft`.
+nvim-colorizer is installed.
 
 ### Statusline (lualine)
 
 | Section | Content |
 |---------|---------|
-| Left A | Mode |
-| Left B | Git branch (truncated to `abcdefghi...wxyz012` if >20 chars), diff, diagnostics |
-| Left C | Filename, LSP progress |
-| Right X | Active LSPs (green), failed LSPs (red), active linters (blue), failed linters (red), active formatters (purple), failed formatters (red), encoding, fileformat, filetype |
-| Right Y | Scroll percentage |
-| Right Z | Line/column |
+| A | Mode |
+| B | Git branch (names over 20 chars become `first9...last8`), diff, diagnostics |
+| C | Filename |
+| X | Active LSPs, failed LSPs (red), active / failed linters, active / failed formatters, encoding, fileformat, filetype |
+| Y | Scroll percentage |
+| Z | Line / column |
 
-LSP status icons: server, linter, formatter (Nerd Font / devicons). The statusline hides Copilot.
+Copilot is hidden from the LSP list.
 
-## Treesitter
+## Tree-sitter (native)
 
-### Native configuration test
+`ts_native.lua` starts highlighting with `vim.treesitter.start()` from a scheduled `FileType` autocmd, so it runs after the other FileType handlers.
+nvim-treesitter (`main` branch) is used only for parsers and queries.
+Install parsers manually with `:TSInstall <language>`. Nothing is auto-installed.
 
-The native configuration is active in `init.lua`:
+- Buffers without an installed parser keep Vim syntax highlighting.
+- LaTeX is left to vimtex.
+- `.env.*` → `dotenv` filetype, highlighted with the `bash` parser. `.env.*.example` → `conf`.
+- `\ts` force-starts Tree-sitter in the current buffer.
+- Comment.nvim uses `ts_context_commentstring` for embedded languages.
 
-```lua
--- require("ts")
-require("ts_native")
-```
+To go back to the old config, swap `require("ts_native")` for `require("ts")` in `init.lua`.
 
-To restore the existing configuration, uncomment `require("ts")` and comment out `require("ts_native")`.
-The native configuration lives in `lua/ts_native.lua`.
-Restart Neovim to switch configurations.
-
-The native configuration uses `vim.treesitter.start()` for highlighting and injections.
-It keeps `nvim-treesitter` for parsers and queries.
-It keeps the textobject, comment, and rainbow delimiter plugins.
-It preserves the existing textobject mappings and dotenv detection.
-LaTeX highlighting stays disabled.
-Files without an installed parser keep Vim syntax highlighting.
-Install missing parsers with `:TSInstall <language>`.
-The test does not install or update parsers automatically.
-
-### Existing configuration
-
-Parsers auto-installed. The following are explicitly ensured:
-
-`c`, `cpp`, `python`, `lua`, `r`, `markdown`, `markdown_inline`, `comment`, `html`, `css`, `javascript`, `typescript`, `tsx`, `sql`
-
-Latex highlighting is disabled (vimtex handles it). Rainbow delimiters are enabled.
-
-### Textobject Keymaps
+### Textobjects
 
 | Key | Object |
 |-----|--------|
@@ -149,7 +194,7 @@ Latex highlighting is disabled (vimtex handles it). Rainbow delimiters are enabl
 | `af` / `if` | Function outer / inner |
 | `ap` / `ip` | Parameter outer / inner |
 
-### Motion Keymaps
+### Motions
 
 | Key | Motion |
 |-----|--------|
@@ -160,23 +205,19 @@ Latex highlighting is disabled (vimtex handles it). Rainbow delimiters are enabl
 | `]]` / `[[` | Next / prev class start |
 | `][` / `[]` | Next / prev class end |
 
-### Dotenv files
-
-`.env.*` files are detected as `dotenv` filetype and highlighted with the `bash` parser.
-
 ## Completion (nvim-cmp + LuaSnip)
 
-Sources (in priority order): LSP → LuaSnip → buffer → vim-dadbod-completion.
+Sources: LSP, LuaSnip, then buffer, vim-dadbod-completion.
 
 | Key | Action |
 |-----|--------|
 | `<C-Space>` | Trigger completion |
 | `<CR>` | Confirm selection |
-| `<Tab>` / `<S-Tab>` | Next / prev item, or expand/jump snippet |
+| `<Tab>` / `<S-Tab>` | Next / prev item, or expand / jump snippet |
 | `<C-b>` / `<C-f>` | Scroll docs |
 | `<C-e>` | Abort |
 
-### Snippet Keymaps (LuaSnip)
+### Snippets (LuaSnip, VS Code-style snippets lazy-loaded)
 
 | Key | Action |
 |-----|--------|
@@ -185,35 +226,45 @@ Sources (in priority order): LSP → LuaSnip → buffer → vim-dadbod-completio
 | `<C-J>` (insert/select) | Jump backward |
 | `<C-E>` (insert/select) | Cycle choice node |
 
-## AI Tools
+## AI tools
 
 ### Copilot
 
-- `<C-J>` (insert) — accept suggestion (Tab map disabled to avoid cmp conflict)
+`copilot.vim` is installed and the native `copilot` LSP is enabled.
+`autocomplete.lua` (the `<C-J>` accept map and `copilot_no_tab_map`) is **not loaded** on this branch.
 
-## Key Mappings
+### Claude Code (`claudecode.nvim`)
 
-### Navigation
+| Key | Action |
+|-----|--------|
+| `\ac` | Toggle Claude |
+| `\af` | Focus Claude |
+| `\ar` | Resume session |
+| `\aC` | Continue session |
+| `\am` | Select model |
+| `\ab` | Add current buffer |
+| `\as` (visual) | Send selection |
+| `\as` (NvimTree / Oil) | Add file |
+| `\aa` / `\ad` | Accept / deny diff |
+
+### MCP Hub
+
+`mcphub.nvim` is installed with default setup. Its build step runs `npm install -g mcp-hub@latest`.
+
+## Key mappings
+
+### Navigation and toggles
 
 | Key | Action |
 |-----|--------|
 | `<C-h/j/k/l>` | Move between windows |
 | `-` | Open parent directory (Oil) |
-
-### Toggles
-
-| Key | Action |
-|-----|--------|
-| `\t` | Toggle file tree (NvimTree, reveals current file) |
-| `\u` | Toggle undo tree |
-| `\l` | Toggle relative line numbers |
+| `\t` | Toggle NvimTree (reveal current file) |
+| `\u` | Toggle undotree |
+| `\l` | Toggle line numbers on/off |
+| `\tl` | Switch relative / absolute line numbers |
 | `\m` | Toggle mouse |
 | `\o` | Toggle paste mode |
-
-### Utilities
-
-| Key | Action |
-|-----|--------|
 | `\c` | Clear search highlight |
 | `\p` | Print full file path |
 
@@ -223,21 +274,22 @@ Sources (in priority order): LSP → LuaSnip → buffer → vim-dadbod-completio
 |-----|--------|
 | `tt` | Open Telescope |
 | `\ff` | Find files |
-| `\fg` | Multi-grep (double space separates search and file pattern) |
+| `\fg` | Multi-grep (search term, two spaces, file glob) |
 | `\fw` | Grep current word |
-| `\fb` | Find buffers |
+| `\fb` | Buffers |
 | `\fh` | Help tags |
 | `\fc` | Commands |
-| `\fd` | LSP definitions |
-| `\fr` | LSP references |
+| `\fd` / `\fr` | LSP definitions / references |
 | `\fk` | Keymaps |
-| `\fws` | Workspace symbols |
-| `\fds` | Document symbols |
+| `\fws` / `\fds` | Workspace / document symbols |
 | `\fn` | Notifications |
 | `\fa` | Code actions |
-| `\fo` | Search Obsidian vault |
+| `\ft` | Colorscheme picker with live preview |
+| `\fo` | Obsidian search (plugin disabled on this branch) |
 
-### File Browser (Oil)
+Search is case-insensitive unless the pattern has capitals (`ignorecase` + `smartcase`).
+
+### Oil
 
 | Key | Action |
 |-----|--------|
@@ -245,75 +297,98 @@ Sources (in priority order): LSP → LuaSnip → buffer → vim-dadbod-completio
 | `\st` | Sort by modified time |
 | `\sn` | Sort by name |
 
+Oil shows icon, size and mtime columns.
+
 ### Diagnostics
 
 | Key | Action |
 |-----|--------|
-| `\sd` | Open diagnostics float |
-| `\ll` | Toggle lsp_lines (inline diagnostic lines) |
-| `<Space>d` | Toggle diagnostics entirely |
+| `\sd` | Diagnostics float |
+| `\ll` | Toggle lsp_lines |
+| `<Space>d` | Toggle diagnostics |
+
+### Git / diff
+
+| Key | Action |
+|-----|--------|
+| `\gg` | GitGraph (all branches, 5000 commits); select a commit or range to open Diffview |
+| `\gl` | `diffget LOCAL` (3-way merge) |
+| `\gr` | `diffget REMOTE` |
+| `\gb` | `diffget BASE` |
+
+Use `[c` / `]c` to jump between hunks. Diffview's `:DiffviewOpen` hides untracked files (`-uno`).
+
+### CSV (`csvview.nvim`)
+
+| Key / command | Action |
+|---------------|--------|
+| `\cv` | Toggle CSV view |
+| `<Tab>` / `<S-Tab>` | Next / prev field |
+| `<Enter>` / `<S-Enter>` | Next / prev row, same column |
+| `if` / `af` | Field textobject |
+| `:CsvFreezeColumn [n]` | Toggle a scroll-bound pane freezing the first `n` columns (default 1) |
+
+### Images
+
+| Key / command | Action |
+|---------------|--------|
+| `:ImageUrl <url>` | Download and show an image in a right split (snacks.image; Kitty graphics protocol) |
+| `\iv` | View the image URL under the cursor |
+
+Downloads are cached in `stdpath("cache")/image-url`. The file type comes from the response's Content-Type, so URLs with query strings or no extension work.
 
 ### Language-specific
 
 | Key | Action |
 |-----|--------|
-| `gs` | dbt: go to schema file (requires dbtls attached) |
-| `\ts` | Force-start treesitter in current buffer |
+| `gs` | dbt: go to schema file (requires dbtls) |
+| `\nx` | nx actions (Telescope) |
 
-### Git / Diff
-
-| Key | Action |
-|-----|--------|
-| `\gl` | diffget LOCAL (3-way merge) |
-| `\gr` | diffget REMOTE (3-way merge) |
-| `\gb` | diffget BASE (3-way merge) |
-
-Use `[c` / `]c` (vim built-in) to jump between conflict hunks.
-
-## Notable Plugins
+## Notable plugins
 
 | Plugin | Purpose |
 |--------|---------|
 | lazy.nvim | Plugin manager |
-| gruvbox-material | Colorscheme |
+| gruvbox-material, tokyonight, nvim-colorizer | Colours |
 | lualine | Statusline |
-| nvim-treesitter | Syntax / textobjects |
-| nvim-cmp | Completion framework |
-| LuaSnip | Snippets |
-| Telescope | Fuzzy finder |
-| nvim-tree | File tree |
-| Oil | File browser (ranger-style) |
-| vim-fugitive | Git integration |
-| vim-gitgutter | Git gutter signs |
-| undotree | Visual undo history |
-| conform.nvim | Formatting |
-| nvim-lint | Linting |
-| lsp_lines | Inline diagnostic rendering |
-| noice.nvim | UI for messages, cmdline, popupmenu |
-| nvim-notify | Toast notifications |
-| Copilot | AI completion |
-| mcphub.nvim | MCP server manager |
-| vim-dadbod + UI | SQL database client |
-| obsidian.nvim | Obsidian vault integration |
-| vim-easy-align | Text alignment (`ga`) |
-| vim-surround | Surround with `cs`/`ds`/`ys` |
-| delimitMate | Auto-close brackets/quotes |
-| rainbow-delimiters | Bracket rainbow colouring |
-| todo-comments | Highlight TODO/FIXME/etc |
-| highlight-whitespace | Trailing whitespace highlight |
-| vimtex | LaTeX support |
-| glow.nvim | Markdown preview in terminal |
-| markdown-preview.nvim | Markdown preview in browser |
-| vim-mixer | Elixir mix tasks |
-| vim-elixir | Elixir syntax |
-| nx.nvim | Nx monorepo integration |
+| nvim-treesitter (+ textobjects) | Parsers, queries, textobjects |
+| mason.nvim | LSP server installer |
+| nvim-cmp, LuaSnip | Completion, snippets |
+| Telescope (+ ui-select) | Fuzzy finder |
+| nvim-tree, Oil | File tree, file browser |
+| vim-fugitive, vim-gitgutter | Git |
+| gitgraph.nvim, diffview.nvim | Git graph + diffs |
+| vim-dirdiff | Directory diff |
+| undotree | Undo history |
+| conform.nvim, nvim-lint | Formatting, linting |
+| lsp_lines | Inline diagnostics |
+| noice.nvim, nvim-notify | UI messages, notifications |
+| snacks.nvim | Image rendering |
+| copilot.vim, claudecode.nvim, mcphub.nvim | AI tools |
+| render-markdown, glow.nvim, markdown-preview.nvim | Markdown |
+| mermaid.nvim | Mermaid diagrams |
+| typst-preview.nvim | Live Typst preview |
+| vimtex | LaTeX |
+| csvview.nvim | CSV / TSV table view |
+| vim-dadbod (+ UI, completion), dbext | SQL |
+| vim-elixir, vim-mixer, vim-mix-format | Elixir |
+| nx.nvim | Nx monorepo actions |
+| Comment.nvim, vim-commentary, nerdcommenter | Commenting |
+| vim-surround, vim-unimpaired, delimitMate, vim-easy-align | Editing |
+| rainbow-delimiters, todo-comments, highlight-whitespace | Highlighting |
+| vim-ripgrep | `:Rg` search |
+
+## Known issues
+
+- `elixirls` `cmd` points to another user's home directory. Update the path or Elixir LSP will fail to start.
+- `\cf` calls `vim.lsp.buf.formatting()`, which no longer exists in Neovim 0.12. Use format-on-save, or change it to `vim.lsp.buf.format()`.
+- `.env.*` files get the `dotenv` filetype, but `bashls` and `dotenv_linter` are registered for `env`. Neither attaches to those files.
+- In LSP buffers, the buffer-local `<C-k>` (signature help) overrides window-up navigation.
+- Without `autocomplete.lua`, copilot.vim may claim `<Tab>`, which conflicts with the nvim-cmp `<Tab>` mapping.
 
 ## Notes
 
-- Uses Neovim 0.12 native LSP API throughout — no lspconfig wrappers.
-- `after/ftplugin/sql.lua` force-calls `vim.treesitter.start()` to prevent `syntax.vim`'s FileType autocmd from disabling treesitter in SQL buffers.
-- A global `FileType` autocmd (in `ts.lua`) schedules `vim.treesitter.start()` after all other FileType handlers for every filetype, ensuring treesitter injection highlighting (e.g. SQL in Python strings) always works.
-- Python SQL injection highlights SQL inside `pd.read_sql(...)`, `cursor.execute(...)`, and string literals matching SELECT/INSERT/UPDATE/DELETE patterns.
-- Dotenv files (`.env.*`) use the bash treesitter parser.
-- dbt `gs` keybinding uses `workspace/executeCommand` via dbtls directly (not `vim.lsp.buf.execute_command`) to avoid broadcasting to other LSP clients.
-- `\fg` multi-grep: type search term, then two spaces, then a file glob to scope the search.
+- `after/ftplugin/sql.lua` force-calls `vim.treesitter.start()` so `syntax.vim`'s FileType autocmd can't disable Tree-sitter in SQL buffers.
+- Python SQL injection highlights SQL inside `pd.read_sql(...)`, `cursor.execute(...)`, and string literals that look like SELECT/INSERT/UPDATE/DELETE.
+- The dbt `gs` mapping sends `workspace/executeCommand` to dbtls directly, so the request doesn't go to other LSP clients.
+- LSP `window/showMessage` notifications go through nvim-notify. Errors and warnings stay on screen until dismissed.
