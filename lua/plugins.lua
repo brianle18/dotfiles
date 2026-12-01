@@ -298,26 +298,13 @@ require("lazy").setup({
         },
     },
 
-    -- OpenCode integration
-    {
-        "sudo-tee/opencode.nvim",
-        dependencies = {
-            "nvim-telescope/telescope.nvim",
-            "hrsh7th/nvim-cmp",
-            "MeanderingProgrammer/render-markdown.nvim",
-        },
-        opts = {
-            preferred_picker = "telescope",
-        },
-    },
-
     -- Markdown rendering
     {
         "MeanderingProgrammer/render-markdown.nvim",
         opts = {
-            file_types = { "markdown", "opencode_output" },
+            file_types = { "markdown" },
         },
-        ft = { "markdown", "opencode_output" },
+        ft = { "markdown" },
     },
 
     -- Trailing whitespace
@@ -335,20 +322,20 @@ require("lazy").setup({
     },
 
     -- Obsidian
-    {
-        "epwalsh/obsidian.nvim",
-        dependencies = {
-            "nvim-lua/plenary.nvim",
-        },
-        config = function()
-            require("obsidian").setup({
-                dir = "~/Documents/Rejected Items/",
-                daily_notes = {
-                    folder = "Daily",
-                },
-            })
-        end,
-    },
+    --{
+        --"epwalsh/obsidian.nvim",
+        --dependencies = {
+            --"nvim-lua/plenary.nvim",
+        --},
+        --config = function()
+            --require("obsidian").setup({
+                --dir = "~/Documents/Rejected Items/",
+                --daily_notes = {
+                    --folder = "Daily",
+                --},
+            --})
+        --end,
+    --},
 
     -- Undo
     "mbbill/undotree",
