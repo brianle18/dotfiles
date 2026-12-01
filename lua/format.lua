@@ -32,7 +32,7 @@ require("conform").setup({
         -- sql = { "sqlfluff" },
         json = { "jq" },
         elixir = { "mix" },
-        python = { "ruff_format" },
+        python = { "ruff_fix", "ruff_organize_imports", "ruff_format" },
         typst = { "prettypst" },
         javascript = { "biome" },
         javascriptreact = { "biome" },
