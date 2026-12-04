@@ -363,9 +363,25 @@ require("lazy").setup({
         },
         opts = {
             lsp = {
+                -- Show LSP progress in the bottom-right corner (filtered to ty via routes below)
+                progress = { enabled = true },
                 override = {
                     ["vim.lsp.util.convert_input_to_markdown_lines"] = true,
                     ["vim.lsp.util.stylize_markdown"] = true,
+                },
+            },
+            routes = {
+                -- Only show progress messages from ty; hide ruff, Copilot, etc.
+                {
+                    filter = {
+                        event = "lsp",
+                        kind = "progress",
+                        cond = function(message)
+                            local client = vim.tbl_get(message.opts, "progress", "client")
+                            return client ~= "ty"
+                        end,
+                    },
+                    opts = { skip = true },
                 },
             },
             presets = {
