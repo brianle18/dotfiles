@@ -112,19 +112,16 @@ vim.lsp.enable("tinymist")
 --     capabilities = capabilities,
 -- })
 -- vim.lsp.enable("pyright")
-vim.lsp.config("basedpyright", {
-    settings = {
-        python = {
-            venv = ".venv",
-        },
-    },
-    cmd = { "basedpyright-langserver", "--stdio" },
-    root_markers = { "pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", "Pipfile", ".git" },
+-- Python type checking + language features (Astral ty).
+-- ty discovers the project's .venv (or $VIRTUAL_ENV) automatically.
+vim.lsp.config("ty", {
+    cmd = { "ty", "server" },
+    root_markers = { "ty.toml", "pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", "Pipfile", ".git" },
     filetypes = { "python" },
     on_attach = on_attach,
     capabilities = capabilities,
 })
-vim.lsp.enable("basedpyright")
+vim.lsp.enable("ty")
 
 vim.lsp.config("ruff", {
     cmd = { "ruff", "server" },

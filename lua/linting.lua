@@ -45,7 +45,7 @@ linter.linters_by_ft = {
     typescript = { "biomejs" },
     json = { "biomejs" },
     jsonc = { "biomejs" },
-    python = { "mypy", "ruff" },
+    -- python: type checking via ty LSP, linting via ruff LSP (see lsp.lua)
     -- sql = { "sqlfluff" },
     env = { "dotenv_linter" },
 }
@@ -78,7 +78,6 @@ linter.linters.biomejs.parser = function(output)
     return diagnostics
 end
 
-linter.linters.mypy.cmd = "mypy"
 linter.linters.sqlfluff.cmd = "sqlfluff"
 linter.linters.sqlfluff.args = {
     "lint",
