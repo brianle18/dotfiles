@@ -16,7 +16,10 @@ Leader is the default `\`.
 | Editor options | `lua/options.lua`: absolute line numbers, `termguicolors` off | No `options.lua` |
 | Line number keys | `\l` toggles numbers on/off; `\tl` toggles relative/absolute | `\l` toggles number + relative together |
 | Copilot | `autocomplete.lua` not loaded: no `<C-J>` accept map | `<C-J>` accepts a suggestion |
+| Python type checking | ty (LSP) | basedpyright (LSP) + mypy (nvim-lint) |
+| Python linting | ruff LSP only | ruff LSP + ruff through nvim-lint |
 | Python formatting | `ruff_fix` → `ruff_organize_imports` → `ruff_format` on save | `ruff_format` only |
+| LSP progress (noice) | Only ty's progress is shown | All servers |
 | JS/TS formatting | Biome through conform; none-ls / null-ls disabled | none-ls format-on-save |
 | OpenCode | Removed | `opencode.nvim` installed |
 | Obsidian | `obsidian.nvim` disabled (`\fo` does nothing) | Enabled |
@@ -90,12 +93,14 @@ The following files exist but are **not loaded**: `coc.lua`, `ts.lua`, `autocomp
 
 Uses the Neovim 0.12 native LSP API (`vim.lsp.config` / `vim.lsp.enable`). Mason is set up for installing servers. `ensure_installed` is commented out.
 
+`ty` and `ruff` must be on `PATH`. `ty` is installed with `pip install ty` into the global pyenv Python (run `pyenv rehash` afterwards). `ruff` is in `~/.local/bin`.
+
 | Language | Server | Status / notes |
 |----------|--------|----------------|
 | Elixir | elixirls | Enabled; `cmd` is a hard-coded absolute path to `language_server.sh` |
 | TypeScript | tsc (`tsc --lsp --stdio`) | Enabled; `ts_ls` is commented out |
 | JS/TS | biome | Configured, **not enabled** (Biome is used through conform and nvim-lint) |
-| Python | basedpyright, ruff | Both enabled; basedpyright uses `.venv` |
+| Python | ty, ruff | Both enabled. ty does type checking and language features; it finds the project `.venv` / `$VIRTUAL_ENV` on its own. ruff does linting |
 | Lua | lua_ls | Neovim runtime-aware (LuaJIT, `VIMRUNTIME` library) |
 | Ruby | ruby_lsp | Roots at `Gemfile` |
 | Bash | bashls | `sh`, `bash`, `env` filetypes |
@@ -130,7 +135,7 @@ Uses the Neovim 0.12 native LSP API (`vim.lsp.config` / `vim.lsp.enable`). Mason
 | Filetype | Linter |
 |----------|--------|
 | JavaScript / TypeScript / JSON / JSONC | biomejs (project-local `node_modules/.bin/biome` preferred; runs from the nearest `biome.json`) |
-| Python | mypy, ruff |
+| Python | None. Type checking comes from the ty LSP and linting from the ruff LSP |
 | `env` | dotenv_linter |
 | SQL | sqlfluff (configured for Snowflake, disabled) |
 
@@ -362,7 +367,7 @@ Downloads are cached in `stdpath("cache")/image-url`. The file type comes from t
 | undotree | Undo history |
 | conform.nvim, nvim-lint | Formatting, linting |
 | lsp_lines | Inline diagnostics |
-| noice.nvim, nvim-notify | UI messages, notifications |
+| noice.nvim, nvim-notify | UI messages, notifications; LSP progress shown for ty only |
 | snacks.nvim | Image rendering |
 | copilot.vim, claudecode.nvim, mcphub.nvim | AI tools |
 | render-markdown, glow.nvim, markdown-preview.nvim | Markdown |
