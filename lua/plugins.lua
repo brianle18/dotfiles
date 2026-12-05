@@ -94,7 +94,6 @@ require("lazy").setup({
     "preservim/nerdcommenter",
     -- gcc (used for embedded languages),
     "JoosepAlviste/nvim-ts-context-commentstring",
-    "numToStr/Comment.nvim",
 
     -- Highlighting commentary
     {
