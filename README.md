@@ -59,7 +59,7 @@ The following files exist but are **not loaded**: `coc.lua`, `ts.lua`, `autocomp
 |------|---------|
 | `lua/plugins.lua` | Plugin list (lazy.nvim) |
 | `lua/options.lua` | Editor options: line numbers, `termguicolors` |
-| `lua/colours.lua` | Colorscheme + statusline (lualine) |
+| `lua/colours.lua` | Colorscheme + statusline and winbar (lualine) |
 | `lua/mappings.lua` | Core keymaps |
 | `lua/diag.lua` | Diagnostic display, lsp_lines, LSP messages through nvim-notify |
 | `lua/lsp.lua` | LSP server configs (native `vim.lsp` API) |
@@ -170,12 +170,18 @@ nvim-colorizer is installed.
 |---------|---------|
 | A | Mode |
 | B | Git branch (names over 20 chars become `first9...last8`), diff, diagnostics |
-| C | Filename |
+| C | Empty (the filename is in the winbar) |
 | X | Active LSPs, failed LSPs (red), active / failed linters, active / failed formatters, encoding, fileformat, filetype |
 | Y | Scroll percentage |
 | Z | Line / column |
 
 Copilot is hidden from the LSP list.
+
+Unfocused windows show a shorter bar: diagnostics and git diff on the left; filetype, scroll percentage and line / column on the right.
+
+### Winbar (top of each window)
+
+The file path relative to the working directory, centred, in every window, focused or not. Not shown over NvimTree. lualine shortens folder names in narrow windows (e.g. `s/p/module.py`).
 
 ## Tree-sitter (native)
 
@@ -365,7 +371,7 @@ Downloads are cached in `stdpath("cache")/image-url`. The file type comes from t
 |--------|---------|
 | lazy.nvim | Plugin manager |
 | gruvbox-material, tokyonight, nvim-colorizer | Colours |
-| lualine | Statusline |
+| lualine | Statusline, winbar |
 | nvim-treesitter (+ textobjects) | Parsers, queries, textobjects |
 | mason.nvim | LSP server installer |
 | nvim-cmp, LuaSnip | Completion, snippets |
