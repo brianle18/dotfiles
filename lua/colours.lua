@@ -41,7 +41,10 @@ vim.api.nvim_create_autocmd("LspDetach", {
 -- Airline themes
 -- g.airline_theme = 'ayu_dark'
 require("lualine").setup({
-    options = { theme = "gruvbox-material" },
+    options = {
+        theme = "gruvbox-material",
+        disabled_filetypes = { winbar = { "NvimTree" } },
+    },
     sections = {
         lualine_a = { "mode" },
         lualine_b = {
@@ -55,7 +58,7 @@ require("lualine").setup({
             "diff",
             "diagnostics",
         },
-        lualine_c = { "filename" },
+        lualine_c = {},
         lualine_x = {
             {
                 "lsp_status",
@@ -141,5 +144,26 @@ require("lualine").setup({
         },
         lualine_y = { "progress" },
         lualine_z = { "location" },
+    },
+    -- Unfocused windows (filename is in the winbar)
+    inactive_sections = {
+        lualine_c = { "diagnostics", "diff" },
+        lualine_x = { "filetype", "progress", "location" },
+    },
+    -- File path (relative to cwd) at the top of each window
+    -- "%=" on both sides centres the filename; empty separators hide the ">" arrows
+    winbar = {
+        lualine_c = {
+            { "%=", separator = "" },
+            { "filename", path = 1, separator = "" },
+            { "%=", separator = "" },
+        },
+    },
+    inactive_winbar = {
+        lualine_c = {
+            { "%=", separator = "" },
+            { "filename", path = 1, separator = "" },
+            { "%=", separator = "" },
+        },
     },
 })
