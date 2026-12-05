@@ -88,9 +88,8 @@ require("lazy").setup({
     -- Diff tool,
     "will133/vim-dirdiff",
 
-    -- commenting <,>Commentary,
-    -- \cc,
-    "tpope/vim-commentary",
+    -- commenting (gc/gcc are Neovim built-ins),
+    -- \cc, \ci,
     "preservim/nerdcommenter",
     -- gcc (used for embedded languages),
     "JoosepAlviste/nvim-ts-context-commentstring",
