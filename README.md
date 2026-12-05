@@ -65,7 +65,7 @@ The following files exist but are **not loaded**: `coc.lua`, `ts.lua`, `autocomp
 | `lua/lsp.lua` | LSP server configs (native `vim.lsp` API) |
 | `lua/linting.lua` | Linter config (nvim-lint) |
 | `lua/format.lua` | Indentation options + formatter config (conform.nvim) |
-| `lua/ts_native.lua` | Native Tree-sitter highlighting, textobjects, dotenv detection, Comment.nvim |
+| `lua/ts_native.lua` | Native Tree-sitter highlighting, textobjects, dotenv detection, context commentstring for `gc` |
 | `lua/search.lua` | Search options, Telescope, NvimTree, Oil |
 | `lua/telescope_multigrep.lua` | Custom multi-grep picker |
 | `lua/lualine_python.lua` | Custom lualine Python component |
@@ -187,7 +187,7 @@ Install parsers manually with `:TSInstall <language>`. Nothing is auto-installed
 - LaTeX is left to vimtex.
 - `.env.*` → `dotenv` filetype, highlighted with the `bash` parser. `.env.*.example` → `conf`.
 - `\ts` force-starts Tree-sitter in the current buffer.
-- Comment.nvim uses `ts_context_commentstring` for embedded languages.
+- Built-in `gc` / `gcc` get their commentstring from `ts_context_commentstring` (through a `vim.filetype.get_option` wrapper), e.g. `{/* */}` inside JSX. This needs the file's parser; without it, the filetype's `commentstring` is used.
 
 To go back to the old config, swap `require("ts_native")` for `require("ts")` in `init.lua`.
 
@@ -272,6 +272,16 @@ Sources: LSP, LuaSnip, then buffer, vim-dadbod-completion.
 | `\o` | Toggle paste mode |
 | `\c` | Clear search highlight |
 | `\p` | Print full file path |
+
+### Commenting
+
+| Key | Action |
+|-----|--------|
+| `gcc` / `gc{motion}` / `gc` (visual) | Toggle comment (Neovim built-in; a selection is toggled as one block) |
+| `\ci` (normal / visual) | Invert comment state of each line (nerdcommenter) |
+| `\cc` / `\cu` | Comment / uncomment (nerdcommenter) |
+
+`\c` is also mapped to clear search highlight, so Neovim waits briefly after `\c` for the rest of a nerdcommenter key.
 
 ### Search (Telescope)
 
@@ -378,7 +388,7 @@ Downloads are cached in `stdpath("cache")/image-url`. The file type comes from t
 | vim-dadbod (+ UI, completion), dbext | SQL |
 | vim-elixir, vim-mixer, vim-mix-format | Elixir |
 | nx.nvim | Nx monorepo actions |
-| Comment.nvim, vim-commentary, nerdcommenter | Commenting |
+| nerdcommenter, nvim-ts-context-commentstring | Commenting (`gc` is built-in) |
 | vim-surround, vim-unimpaired, delimitMate, vim-easy-align | Editing |
 | rainbow-delimiters, todo-comments, highlight-whitespace | Highlighting |
 | vim-ripgrep | `:Rg` search |
