@@ -148,7 +148,8 @@ require("lazy").setup({
     {
         "iamcco/markdown-preview.nvim",
         cmd = { "MarkdownPreviewToggle", "MarkdownPreview", "MarkdownPreviewStop" },
-        build = "cd app && npm install --no-package-lock --no-save",
+        -- yarn follows app/yarn.lock; plain npm pulls a newer @chemzqm/neovim without msgpack-lite
+        build = "cd app && npx --yes yarn install --frozen-lockfile",
         init = function()
             vim.g.mkdp_filetypes = { "markdown" }
         end,
