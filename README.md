@@ -51,7 +51,7 @@ require("images")
 require("csv_freeze")
 ```
 
-The following files exist but are **not loaded**: `coc.lua`, `ts.lua`, `autocomplete.lua`, `vimtex.lua`, `mcp_servers.lua`.
+The following files exist but are **not loaded**: `ts.lua`, `autocomplete.lua`, `vimtex.lua`, `mcp_servers.lua`.
 
 ## Structure
 
@@ -76,7 +76,6 @@ The following files exist but are **not loaded**: `coc.lua`, `ts.lua`, `autocomp
 | `lua/images.lua` | `:ImageUrl`: view images from URLs |
 | `lua/csv_freeze.lua` | `:CsvFreezeColumn`: frozen leading CSV column(s) |
 | `lua/ts.lua` | Old nvim-treesitter config (not loaded) |
-| `lua/coc.lua` | CoC config (not loaded) |
 | `lua/autocomplete.lua` | Copilot `<C-J>` accept map (not loaded) |
 | `lua/vimtex.lua` | vimtex config (not loaded) |
 | `lua/mcp_servers.lua` | mcphub extensions (all commented out) |

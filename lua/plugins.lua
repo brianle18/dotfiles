@@ -172,7 +172,6 @@ require("lazy").setup({
         dependencies = { "JoosepAlviste/nvim-ts-context-commentstring" },
         branch = "main",
     },
-    -- { "neoclide/coc.nvim", branch = "release" },
     -- "nvim-treesitter/playground",
     {
         "williamboman/mason.nvim",
