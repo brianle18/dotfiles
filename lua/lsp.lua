@@ -198,7 +198,7 @@ vim.lsp.config("ruby_lsp", {
     capabilities = capabilities,
     on_attach = on_attach,
 })
-vim.lsp.enable("ruby_lsp")
+-- vim.lsp.enable("ruby_lsp")
 
 -- GitHub Actions
 vim.lsp.config("gh_actions_ls", {
