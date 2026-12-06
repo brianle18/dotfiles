@@ -138,13 +138,7 @@ require("lazy").setup({
         dependencies = { "nvim-tree/nvim-web-devicons" },
     },
 
-    -- Markdown renderer
-    {
-        "ellisonleao/glow.nvim",
-        config = function()
-            require("glow").setup()
-        end,
-    },
+    -- Markdown preview in the browser (:MarkdownPreview)
     {
         "iamcco/markdown-preview.nvim",
         cmd = { "MarkdownPreviewToggle", "MarkdownPreview", "MarkdownPreviewStop" },
@@ -174,11 +168,7 @@ require("lazy").setup({
         branch = "main",
     },
     -- "nvim-treesitter/playground",
-    {
-        "williamboman/mason.nvim",
-        "williamboman/mason-lspconfig.nvim",
-    },
-    { "m-novikov/tree-sitter-sql" },
+    "williamboman/mason.nvim",
     -- Not lazy: its lsp/ directory supplies default cmd/root_markers for vim.lsp.config
     { "neovim/nvim-lspconfig", lazy = false },
 
@@ -200,8 +190,6 @@ require("lazy").setup({
     },
 
     -- Formatters
-    "nvimtools/none-ls.nvim",
-    "MunifTanjim/prettier.nvim",
     "stevearc/conform.nvim",
 
     {
@@ -216,7 +204,6 @@ require("lazy").setup({
     { "hrsh7th/cmp-nvim-lsp" },
     { "hrsh7th/cmp-buffer" },
     { "hrsh7th/cmp-path" },
-    { "hrsh7th/cmp-omni" },
     { "hrsh7th/cmp-cmdline" },
 
     -- snippets
@@ -288,15 +275,6 @@ require("lazy").setup({
         },
     },
 
-    -- Markdown rendering
-    {
-        "MeanderingProgrammer/render-markdown.nvim",
-        opts = {
-            file_types = { "markdown" },
-        },
-        ft = { "markdown" },
-    },
-
     -- Trailing whitespace
     {
         "lukoshkin/highlight-whitespace",
@@ -313,9 +291,6 @@ require("lazy").setup({
 
     -- Undo
     "mbbill/undotree",
-
-    -- Alternative searching
-    "jremmen/vim-ripgrep",
 
     -- Debugging
     {
@@ -411,18 +386,5 @@ require("lazy").setup({
             { "tpope/vim-dadbod", lazy = false },
             { "kristijanhusak/vim-dadbod-completion", ft = { "sql", "mysql", "plsql" }, lazy = false }, -- Optional },
         },
-    },
-    { "vim-scripts/dbext.vim" },
-
-    -- MCP Hub
-    {
-        "ravitemer/mcphub.nvim",
-        dependencies = {
-            "nvim-lua/plenary.nvim",
-        },
-        build = "npm install -g mcp-hub@latest", -- Installs `mcp-hub` node binary globally
-        config = function()
-            require("mcphub").setup()
-        end,
     },
 })

@@ -7,7 +7,6 @@ require("diag")
 -- code parsing/actions
 require("lsp")
 require("linting")
--- require("ts")
 require("ts_native")
 require("search")
 require("telescope_multigrep")

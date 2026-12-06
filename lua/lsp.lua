@@ -21,16 +21,6 @@ local capabilities = require("cmp_nvim_lsp").default_capabilities()
 
 -- Installer for LSP servers
 require("mason").setup()
--- require("mason-lspconfig").setup({
---     ensure_installed = {
---         "ts_ls",
---         "ruff",
---         "html",
---         "eslint",
---         "lua_ls",
---         "tinymist",
---     },
--- })
 
 -- LSP configs
 -- TypeScript
