@@ -90,7 +90,7 @@ The following files exist but are **not loaded**: `ts.lua`, `autocomplete.lua`, 
 
 Uses the Neovim 0.12 native LSP API (`vim.lsp.config` / `vim.lsp.enable`). Mason is set up for installing servers. `ensure_installed` is commented out.
 
-`ty` and `ruff` must be on `PATH`. `ty` is installed with `pip install ty` into the global pyenv Python (run `pyenv rehash` afterwards). `ruff` is in `~/.local/bin`.
+`ty` and `ruff` must be on `PATH`. `ty` is installed with `pip install ty` into the global pyenv Python (run `pyenv rehash` afterwards). Don't also install it with Mason: Mason's bin directory comes first on Neovim's `PATH`, so its copy would be used instead. `ruff` is in `~/.local/bin`.
 
 | Language | Server | Status / notes |
 |----------|--------|----------------|
