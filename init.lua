@@ -17,7 +17,6 @@ require("format")
 require("snippet")
 -- language specific configs
 require("frontend")
-require("elixir")
 require("languages")
 --require("autocomplete")
 require("sql")

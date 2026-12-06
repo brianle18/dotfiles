@@ -173,7 +173,6 @@ require("lazy").setup({
         branch = "main",
     },
     -- { "neoclide/coc.nvim", branch = "release" },
-    -- { "elixir-lsp/coc-elixir", run = "yarn install && yarn prepack" },
     -- "nvim-treesitter/playground",
     {
         "williamboman/mason.nvim",
@@ -437,17 +436,6 @@ require("lazy").setup({
         },
     },
     { "vim-scripts/dbext.vim" },
-
-    -- Elixir objects and formatting
-    -- something wrong here
-    -- { "kana/vim-textobj-user", init = function() end },
-    -- { "andyl/vim-textobj-elixir" },
-    { "elixir-editors/vim-elixir" },
-    { "sodapopcan/vim-mixer", lazy = false, dependencies = "elixir-editors/vim-elixir" },
-    {
-        "mhinz/vim-mix-format",
-        lazy = false,
-    },
 
     -- MCP Hub
     {

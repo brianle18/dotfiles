@@ -17,14 +17,12 @@ local on_attach = function(client, bufnr)
     vim.api.nvim_buf_set_keymap(bufnr, "n", "]d", "<cmd>lua vim.diagnostic.goto_next()<CR>", opts)
 end
 
--- setting up the elixir language server
 local capabilities = require("cmp_nvim_lsp").default_capabilities()
 
 -- Installer for LSP servers
 require("mason").setup()
 -- require("mason-lspconfig").setup({
 --     ensure_installed = {
---         "elixirls",
 --         "ts_ls",
 --         "pyright",
 --         "ruff",
@@ -37,36 +35,6 @@ require("mason").setup()
 vim.lsp.enable("copilot")
 
 -- LSP configs
--- Elixir
--- you have to manually specify the entrypoint cmd for elixir-ls
-vim.lsp.config("elixirls", {
-    cmd = { "/Users/brianle/Downloads/elixir-ls-v0.24.1/language_server.sh" },
-    settings = {
-        elixirLS = {
-            projectDir = "",
-            dialzyzerEnabled = false,
-            fetchDeps = false,
-            mixEnv = "test",
-            mixTarget = "",
-        },
-    },
-    filetypes = { "elixir" },
-    on_attach = on_attach,
-    capabilities = capabilities,
-})
-
--- Expert (replacing elixirls)
--- vim.lsp.config.lexical.setup({
---     cmd = { "/Users/brianle/Documents/leaf_be/.expert/apps/expert/burrito_out/expert_darwin_arm64" },
---     root_dir = function(fname)
---         return vim.lsp.config.util.root_pattern(".git")(fname) or vim.loop.cwd()
---     end,
---     filetypes = { "elixir", "eelixir", "heex", "surface" },
---     on_attach = on_attach,
---     capabilities = capabilities,
--- })
-vim.lsp.enable("elixirls")
-
 -- TypeScript
 -- vim.lsp.config("ts_ls", {
 --     cmd = { "typescript-language-server", "--stdio" },

@@ -31,7 +31,6 @@ require("conform").setup({
         lua = { "stylua" },
         -- sql = { "sqlfluff" },
         json = { "jq" },
-        elixir = { "mix" },
         python = { "ruff_fix", "ruff_organize_imports", "ruff_format" },
         typst = { "prettypst" },
         javascript = { "biome" },
@@ -64,11 +63,6 @@ require("conform").setup({
             args = { "format", "-", "--dialect", "snowflake", "--ignore", "templating" },
             require_cwd = false,
             inherit = false,
-        },
-        mix = {
-            command = "mix",
-            args = { "format", "-" },
-            cwd = require("conform.util").root_file({ ".envrc" }),
         },
     },
 })

@@ -22,6 +22,7 @@ Leader is the default `\`.
 | LSP progress (noice) | Only ty's progress is shown | All servers |
 | JS/TS formatting | Biome through conform; none-ls / null-ls disabled | none-ls format-on-save |
 | OpenCode | Removed | `opencode.nvim` installed |
+| Elixir | Removed (elixirls, vim-elixir, vim-mixer, vim-mix-format, `mix format`) | Installed |
 | Obsidian | `obsidian.nvim` disabled (`\fo` does nothing) | Enabled |
 | NvimTree | Sorted by filetype, folders first | Default sort |
 
@@ -44,7 +45,6 @@ require("lualine_python")
 require("format")
 require("snippet")
 require("frontend")
-require("elixir")
 require("languages")
 require("sql")
 require("images")
@@ -71,7 +71,6 @@ The following files exist but are **not loaded**: `coc.lua`, `ts.lua`, `autocomp
 | `lua/lualine_python.lua` | Custom lualine Python component |
 | `lua/snippet.lua` | LuaSnip + nvim-cmp completion |
 | `lua/frontend.lua` | nx.nvim + prettier.nvim |
-| `lua/elixir.lua` | Elixir specific config |
 | `lua/languages.lua` | Misc language globals |
 | `lua/sql.lua` | Disables diagnostic virtual text (dadbod notes kept as comments) |
 | `lua/images.lua` | `:ImageUrl`: view images from URLs |
@@ -86,7 +85,6 @@ The following files exist but are **not loaded**: `coc.lua`, `ts.lua`, `autocomp
 | `after/queries/python/injections.scm` | SQL injection into Python strings |
 | `after/queries/sql/{highlights,injections}.scm` | SQL Tree-sitter query extensions |
 | `after/queries/jinja/injections.scm` | Jinja injections |
-| `after/queries/elixir/injections.scm` | Elixir injections |
 | `.tool-versions` | asdf runtime versions (nodejs, rust, python, lua, lua-language-server) |
 
 ## LSPs
@@ -97,7 +95,6 @@ Uses the Neovim 0.12 native LSP API (`vim.lsp.config` / `vim.lsp.enable`). Mason
 
 | Language | Server | Status / notes |
 |----------|--------|----------------|
-| Elixir | elixirls | Enabled; `cmd` is a hard-coded absolute path to `language_server.sh` |
 | TypeScript | tsc (`tsc --lsp --stdio`) | Enabled; `ts_ls` is commented out |
 | JS/TS | biome | Configured, **not enabled** (Biome is used through conform and nvim-lint) |
 | Python | ty, ruff | Both enabled. ty does type checking and language features; it finds the project `.venv` / `$VIRTUAL_ENV` on its own. ruff does linting |
@@ -147,7 +144,6 @@ Linting runs on `BufEnter`, `BufWritePost` and `InsertLeave`. Manual trigger: `\
 |----------|-----------|
 | Lua | stylua (4-space indent) |
 | JSON | jq |
-| Elixir | `mix format` (cwd = nearest `.envrc`) |
 | Python | ruff_fix → ruff_organize_imports → ruff_format |
 | Typst | prettypst |
 | JS / JSX / TS / TSX | biome (project-local binary) |
@@ -392,7 +388,6 @@ Downloads are cached in `stdpath("cache")/image-url`. The file type comes from t
 | vimtex | LaTeX |
 | csvview.nvim | CSV / TSV table view |
 | vim-dadbod (+ UI, completion), dbext | SQL |
-| vim-elixir, vim-mixer, vim-mix-format | Elixir |
 | nx.nvim | Nx monorepo actions |
 | nerdcommenter, nvim-ts-context-commentstring | Commenting (`gc` is built-in) |
 | vim-surround, vim-unimpaired, delimitMate, vim-easy-align | Editing |
@@ -401,7 +396,6 @@ Downloads are cached in `stdpath("cache")/image-url`. The file type comes from t
 
 ## Known issues
 
-- `elixirls` `cmd` points to another user's home directory. Update the path or Elixir LSP will fail to start.
 - `\cf` calls `vim.lsp.buf.formatting()`, which no longer exists in Neovim 0.12. Use format-on-save, or change it to `vim.lsp.buf.format()`.
 - `.env.*` files get the `dotenv` filetype, but `bashls` and `dotenv_linter` are registered for `env`. Neither attaches to those files.
 - In LSP buffers, the buffer-local `<C-k>` (signature help) overrides window-up navigation.
