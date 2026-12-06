@@ -318,22 +318,6 @@ require("lazy").setup({
         end,
     },
 
-    -- Obsidian
-    --{
-        --"epwalsh/obsidian.nvim",
-        --dependencies = {
-            --"nvim-lua/plenary.nvim",
-        --},
-        --config = function()
-            --require("obsidian").setup({
-                --dir = "~/Documents/Rejected Items/",
-                --daily_notes = {
-                    --folder = "Daily",
-                --},
-            --})
-        --end,
-    --},
-
     -- Undo
     "mbbill/undotree",
 

@@ -23,7 +23,7 @@ Leader is the default `\`.
 | JS/TS formatting | Biome through conform; none-ls / null-ls disabled | none-ls format-on-save |
 | OpenCode | Removed | `opencode.nvim` installed |
 | Elixir | Removed (elixirls, vim-elixir, vim-mixer, vim-mix-format, `mix format`) | Installed |
-| Obsidian | `obsidian.nvim` disabled (`\fo` does nothing) | Enabled |
+| Obsidian | Removed (`obsidian.nvim` and `\fo`) | Enabled |
 | NvimTree | Sorted by filetype, folders first | Default sort |
 
 Merge `README.md` by hand. Each branch keeps its own README.
@@ -302,7 +302,6 @@ Sources: LSP, LuaSnip, then buffer, vim-dadbod-completion.
 | `\fn` | Notifications |
 | `\fa` | Code actions |
 | `\ft` | Colorscheme picker with live preview |
-| `\fo` | Obsidian search (plugin disabled on this branch) |
 
 Search is case-insensitive unless the pattern has capitals (`ignorecase` + `smartcase`).
 
