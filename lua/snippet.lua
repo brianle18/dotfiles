@@ -73,8 +73,20 @@ cmp.setup({
     sources = cmp.config.sources({
         { name = "nvim_lsp" },
         { name = "luasnip" }, -- For luasnip users.
+        { name = "path" }, -- File paths after ./ ../ ~/ /
     }, {
         { name = "buffer" },
         { name = "vim-dadbod-completion" },
     }),
+})
+
+-- Command-line completion: words from the buffer after / and ?, commands and paths after :
+cmp.setup.cmdline({ "/", "?" }, {
+    mapping = cmp.mapping.preset.cmdline(),
+    sources = { { name = "buffer" } },
+})
+cmp.setup.cmdline(":", {
+    mapping = cmp.mapping.preset.cmdline(),
+    sources = cmp.config.sources({ { name = "path" } }, { { name = "cmdline" } }),
+    matching = { disallow_symbol_nonprefix_matching = false },
 })
