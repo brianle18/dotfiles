@@ -13,18 +13,24 @@ Leader is the default `\`.
 
 | Area | `hc-branch` | `main` |
 |------|-------------|--------|
-| Editor options | `lua/options.lua`: absolute line numbers, `termguicolors` off | No `options.lua` |
+| Editor options | `lua/options.lua`: absolute line numbers, `termguicolors` on | No `options.lua` |
 | Line number keys | `\l` toggles numbers on/off; `\tl` toggles relative/absolute | `\l` toggles number + relative together |
 | Copilot | Removed (`copilot.vim`, native `copilot` LSP, `autocomplete.lua`) | `copilot.vim` installed; `<C-J>` accepts a suggestion |
 | Python type checking | ty (LSP) | basedpyright (LSP) + mypy (nvim-lint) |
 | Python linting | ruff LSP only | ruff LSP + ruff through nvim-lint |
 | Python formatting | `ruff_fix` → `ruff_organize_imports` → `ruff_format` on save | `ruff_format` only |
 | LSP progress (noice) | Only ty's progress is shown | All servers |
-| JS/TS formatting | Biome through conform; none-ls / null-ls disabled | none-ls format-on-save |
+| JS/TS formatting | Biome through conform; none-ls and prettier.nvim removed | none-ls format-on-save |
 | OpenCode | Removed | `opencode.nvim` installed |
 | Elixir | Removed (elixirls, vim-elixir, vim-mixer, vim-mix-format, `mix format`) | Installed |
 | Obsidian | Removed (`obsidian.nvim` and `\fo`) | Enabled |
 | NvimTree | Sorted by filetype, folders first | Default sort |
+| Completion | Adds file-path source and `:` / `/` command-line completion | LSP, LuaSnip, buffer, dadbod only |
+| Colour codes | nvim-colorizer (catgoose fork) set up | Not set up |
+| nvim-lspconfig | Loaded at startup, so servers without `cmd` start; servers installed through Mason | Lazy-loaded (never loads) |
+| sqlls, ruby_lsp | Disabled | sqlls disabled, ruby_lsp enabled |
+| MarkdownPreview build | `yarn` (respects `app/yarn.lock`) | `npm install` (preview server crashes) |
+| Unused plugins | Removed mason-lspconfig, tree-sitter-sql, cmp-omni, mcphub.nvim, glow, render-markdown, vim-ripgrep, dbext, `ts.lua` | Installed |
 
 Merge `README.md` by hand. Each branch keeps its own README.
 
@@ -32,13 +38,13 @@ Merge `README.md` by hand. Each branch keeps its own README.
 
 ```lua
 require("plugins")            -- lazy.nvim specs
-require("colours")            -- colorscheme + lualine
-require("options")            -- editor options (hc-branch only)
+require("options")            -- editor options (hc-branch only); before colours so termguicolors is set first
+require("colours")            -- colorscheme + lualine + colorizer
 require("mappings")
 require("diag")
 require("lsp")
 require("linting")
-require("ts_native")          -- native Tree-sitter (ts.lua is the old config)
+require("ts_native")          -- native Tree-sitter
 require("search")
 require("telescope_multigrep")
 require("lualine_python")
@@ -51,7 +57,7 @@ require("images")
 require("csv_freeze")
 ```
 
-The following files exist but are **not loaded**: `ts.lua`, `vimtex.lua`, `mcp_servers.lua`.
+The following files exist but are **not loaded**: `vimtex.lua`.
 
 ## Structure
 
@@ -70,14 +76,12 @@ The following files exist but are **not loaded**: `ts.lua`, `vimtex.lua`, `mcp_s
 | `lua/telescope_multigrep.lua` | Custom multi-grep picker |
 | `lua/lualine_python.lua` | Custom lualine Python component |
 | `lua/snippet.lua` | LuaSnip + nvim-cmp completion |
-| `lua/frontend.lua` | nx.nvim + prettier.nvim |
+| `lua/frontend.lua` | nx.nvim |
 | `lua/languages.lua` | Misc language globals |
 | `lua/sql.lua` | Disables diagnostic virtual text (dadbod notes kept as comments) |
 | `lua/images.lua` | `:ImageUrl`: view images from URLs |
 | `lua/csv_freeze.lua` | `:CsvFreezeColumn`: frozen leading CSV column(s) |
-| `lua/ts.lua` | Old nvim-treesitter config (not loaded) |
 | `lua/vimtex.lua` | vimtex config (not loaded) |
-| `lua/mcp_servers.lua` | mcphub extensions (all commented out) |
 | `after/ftplugin/sql.lua` | Force Tree-sitter active for SQL buffers |
 | `after/syntax/sql.vim` | Jinja vim-regex syntax (disabled) |
 | `after/queries/python/injections.scm` | SQL injection into Python strings |
@@ -87,7 +91,7 @@ The following files exist but are **not loaded**: `ts.lua`, `vimtex.lua`, `mcp_s
 
 ## LSPs
 
-Uses the Neovim 0.12 native LSP API (`vim.lsp.config` / `vim.lsp.enable`). Mason is set up for installing servers. `ensure_installed` is commented out.
+Uses the Neovim 0.12 native LSP API (`vim.lsp.config` / `vim.lsp.enable`). Mason is set up for installing servers. Every other enabled server is installed through Mason. nvim-lspconfig is loaded at startup (`lazy = false`): servers configured without `cmd` (html, vimls, dockerls, graphql, tinymist, gh_actions_ls) get their default `cmd` from its `lsp/` directory. Mason's bin directory comes first on Neovim's `PATH`, so its `lua-language-server` is used over the asdf one in `.tool-versions`.
 
 `ty` and `ruff` must be on `PATH`. `ty` is installed with `pip install ty` into the global pyenv Python (run `pyenv rehash` afterwards). Don't also install it with Mason: Mason's bin directory comes first on Neovim's `PATH`, so its copy would be used instead. `ruff` is in `~/.local/bin`.
 
@@ -97,9 +101,9 @@ Uses the Neovim 0.12 native LSP API (`vim.lsp.config` / `vim.lsp.enable`). Mason
 | JS/TS | biome | Configured, **not enabled** (Biome is used through conform and nvim-lint) |
 | Python | ty, ruff | Both enabled. ty does type checking and language features; it finds the project `.venv` / `$VIRTUAL_ENV` on its own. ruff does linting |
 | Lua | lua_ls | Neovim runtime-aware (LuaJIT, `VIMRUNTIME` library) |
-| Ruby | ruby_lsp | Roots at `Gemfile` |
+| Ruby | ruby_lsp | Configured, disabled (Mason's install needs Ruby ≥ 2.7; system Ruby is 2.6) |
 | Bash | bashls | `sh`, `bash`, `env` filetypes |
-| SQL | sqlls | Configured, disabled |
+| SQL | sqlls | Configured, disabled (installed through Mason, but crashes on start under Node 26). `adapter = "mysql"` |
 | dbt | dbtls | Configured, disabled; roots at `dbt_project.yml` |
 | HTML | html | |
 | Vimscript | vimls | |
@@ -147,15 +151,14 @@ Linting runs on `BufEnter`, `BufWritePost` and `InsertLeave`. Manual trigger: `\
 | All files | injected-language formatting, trim whitespace |
 
 Format on save is on, with a 10 s timeout and `lsp_format = "fallback"`.
-`prettier.nvim` (prettierd) is still set up in `frontend.lua`. It needs none-ls, and none-ls is disabled on this branch, so in practice prettierd does not format anything.
 
 Indentation: 4 spaces, `expandtab`, `smartindent`, `wrap` on.
 
 ## Theme
 
-gruvbox-material (hard, dark background) with `termguicolors` **off** (`options.lua`).
+gruvbox-material (hard, dark background) with `termguicolors` on (`options.lua`).
 tokyonight is installed as an alternative. Preview colorschemes with `\ft`.
-nvim-colorizer is installed.
+nvim-colorizer (catgoose fork) shows colour codes (`#d3869b`, `rgb(...)`, `Red`) in their colour. It needs `termguicolors`, which is why `options.lua` loads before `colours.lua`.
 
 ### Statusline (lualine)
 
@@ -179,14 +182,13 @@ The file path relative to the working directory, centred, in every window, focus
 `ts_native.lua` starts highlighting with `vim.treesitter.start()` from a scheduled `FileType` autocmd, so it runs after the other FileType handlers.
 nvim-treesitter (`main` branch) is used only for parsers and queries.
 Install parsers manually with `:TSInstall <language>`. Nothing is auto-installed.
+Installed: javascript, python, sql, tsx, typescript. `after/ftplugin/sql.lua` needs the `sql` parser.
 
 - Buffers without an installed parser keep Vim syntax highlighting.
 - LaTeX is left to vimtex.
 - `.env.*` → `dotenv` filetype, highlighted with the `bash` parser. `.env.*.example` → `conf`.
 - `\ts` force-starts Tree-sitter in the current buffer.
 - Built-in `gc` / `gcc` get their commentstring from `ts_context_commentstring` (through a `vim.filetype.get_option` wrapper), e.g. `{/* */}` inside JSX. This needs the file's parser; without it, the filetype's `commentstring` is used.
-
-To go back to the old config, swap `require("ts_native")` for `require("ts")` in `init.lua`.
 
 ### Textobjects
 
@@ -209,7 +211,8 @@ To go back to the old config, swap `require("ts_native")` for `require("ts")` in
 
 ## Completion (nvim-cmp + LuaSnip)
 
-Sources: LSP, LuaSnip, then buffer, vim-dadbod-completion.
+Sources: LSP, LuaSnip, file paths, then buffer, vim-dadbod-completion.
+Command line: after `:` it completes commands and paths; after `/` / `?` it completes words from the buffer (3+ characters).
 
 | Key | Action |
 |-----|--------|
@@ -243,10 +246,6 @@ Sources: LSP, LuaSnip, then buffer, vim-dadbod-completion.
 | `\as` (visual) | Send selection |
 | `\as` (NvimTree / Oil) | Add file |
 | `\aa` / `\ad` | Accept / deny diff |
-
-### MCP Hub
-
-`mcphub.nvim` is installed with default setup. Its build step runs `npm install -g mcp-hub@latest`.
 
 ## Key mappings
 
@@ -370,18 +369,17 @@ Downloads are cached in `stdpath("cache")/image-url`. The file type comes from t
 | lsp_lines | Inline diagnostics |
 | noice.nvim, nvim-notify | UI messages, notifications; LSP progress shown for ty only |
 | snacks.nvim | Image rendering |
-| claudecode.nvim, mcphub.nvim | AI tools |
-| render-markdown, glow.nvim, markdown-preview.nvim | Markdown |
+| claudecode.nvim | AI tools |
+| markdown-preview.nvim | `:MarkdownPreview` in the browser (built with `yarn` so `app/yarn.lock` is respected) |
 | mermaid.nvim | Mermaid diagrams |
 | typst-preview.nvim | Live Typst preview |
 | vimtex | LaTeX |
 | csvview.nvim | CSV / TSV table view |
-| vim-dadbod (+ UI, completion), dbext | SQL |
+| vim-dadbod (+ UI, completion) | SQL |
 | nx.nvim | Nx monorepo actions |
 | nerdcommenter, nvim-ts-context-commentstring | Commenting (`gc` is built-in) |
 | vim-surround, vim-unimpaired, delimitMate, vim-easy-align | Editing |
 | rainbow-delimiters, todo-comments, highlight-whitespace | Highlighting |
-| vim-ripgrep | `:Rg` search |
 
 ## Known issues
 
