@@ -178,12 +178,8 @@ require("lazy").setup({
         "williamboman/mason-lspconfig.nvim",
     },
     { "m-novikov/tree-sitter-sql" },
-    {
-        "neovim/nvim-lspconfig",
-        lazy = {
-            inlay_hints = { enabled = false },
-        },
-    },
+    -- Not lazy: its lsp/ directory supplies default cmd/root_markers for vim.lsp.config
+    { "neovim/nvim-lspconfig", lazy = false },
 
     -- Linter
     {
