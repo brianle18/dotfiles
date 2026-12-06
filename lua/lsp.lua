@@ -24,7 +24,6 @@ require("mason").setup()
 -- require("mason-lspconfig").setup({
 --     ensure_installed = {
 --         "ts_ls",
---         "pyright",
 --         "ruff",
 --         "html",
 --         "eslint",
@@ -67,19 +66,6 @@ vim.lsp.config("tinymist", {
 vim.lsp.enable("tinymist")
 
 -- Python
--- vim.lsp.config("pyright", {
---     settings = {
---         cmd = { "/opt/homebrew/Caskroom/miniforge/base/envs/notebooks/bin/pyright-langserver", "--stdio" },
---         python = {
---             venvPath = ".",
---             venv = ".venv",
---         },
---     },
---     filetypes = { "python" },
---     on_attach = on_attach,
---     capabilities = capabilities,
--- })
--- vim.lsp.enable("pyright")
 -- Python type checking + language features (Astral ty).
 -- ty discovers the project's .venv (or $VIRTUAL_ENV) automatically.
 vim.lsp.config("ty", {
@@ -99,48 +85,6 @@ vim.lsp.config("ruff", {
     capabilities = capabilities,
 })
 vim.lsp.enable("ruff")
-
--- Trial - fix later
--- -- Use `uv run <tool>` when uv.lock exists in the project tree, else fall back to the global binary.
--- -- cmd is resolved at buffer-open time so each project gets the right executable.
--- local function uv_or_global(tool, args, fallback)
---     local uv_lock = vim.fn.findfile("uv.lock", vim.fn.expand("%:p:h") .. ";")
---     if uv_lock ~= "" and vim.fn.executable("uv") == 1 then
---         local cmd = { "uv", "run", tool }
---         if args then vim.list_extend(cmd, args) end
---         return cmd
---     end
---     return fallback
--- end
-
--- vim.api.nvim_create_autocmd("FileType", {
---     pattern = "python",
---     callback = function()
---         vim.lsp.start({
---             name = "basedpyright",
---             cmd = uv_or_global(
---                 "basedpyright-langserver",
---                 { "--stdio" },
---                 { "/Users/brian/.asdf/installs/python/3.14.3t/bin/basedpyright-langserver", "--stdio" }
---             ),
---             settings = { python = { venv = ".venv" } },
---             root_markers = { "pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", "Pipfile", ".git" },
---             on_attach = on_attach,
---             capabilities = capabilities,
---         })
---         vim.lsp.start({
---             name = "ruff",
---             cmd = uv_or_global(
---                 "ruff",
---                 { "server" },
---                 { "/Users/brian/.asdf/installs/python/3.14.3t/bin/ruff", "server" }
---             ),
---             root_markers = { "pyproject.toml", "ruff.toml", ".ruff.toml", ".git" },
---             on_attach = on_attach,
---             capabilities = capabilities,
---         })
---     end,
--- })
 
 -- Lua
 vim.lsp.config("lua_ls", {
