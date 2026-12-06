@@ -15,6 +15,9 @@ g.gruvbox_material_better_performance = 1
 g.gruvbox_material_diagnostic_virtual_text = "colored"
 vim.cmd("colorscheme gruvbox-material")
 
+-- Show colour codes (#d3869b, rgb(...), Red) in their colour; needs termguicolors (options.lua)
+require("colorizer").setup()
+
 local lsp_failed = {}
 
 vim.api.nvim_create_autocmd("LspAttach", {

@@ -1,7 +1,7 @@
 require("plugins")
 -- looks and functionality
-require("colours")
 require("options")
+require("colours")
 require("mappings")
 require("diag")
 -- code parsing/actions

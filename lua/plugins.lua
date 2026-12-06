@@ -25,7 +25,7 @@ require("lazy").setup({
     -- Colourscheme
     "sainnhe/gruvbox-material",
     "folke/tokyonight.nvim",
-    "norcalli/nvim-colorizer.lua",
+    "catgoose/nvim-colorizer.lua",
 
     -- Line themes,
     {
