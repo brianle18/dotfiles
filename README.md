@@ -30,6 +30,7 @@ Leader is the default `\`.
 | nvim-lspconfig | Loaded at startup, so servers without `cmd` start; servers installed through Mason | Lazy-loaded (never loads) |
 | sqlls, ruby_lsp | Disabled | sqlls disabled, ruby_lsp enabled |
 | MarkdownPreview build | `yarn` (respects `app/yarn.lock`) | `npm install` (preview server crashes) |
+| Julia | JETLS (LSP) + Runic (conform) | Not set up |
 | Unused plugins | Removed mason-lspconfig, tree-sitter-sql, cmp-omni, mcphub.nvim, glow, render-markdown, vim-ripgrep, dbext, `ts.lua` | Installed |
 
 Merge `README.md` by hand. Each branch keeps its own README.
@@ -95,6 +96,12 @@ Uses the Neovim 0.12 native LSP API (`vim.lsp.config` / `vim.lsp.enable`). Mason
 
 `ty` and `ruff` must be on `PATH`. `ty` is installed with `pip install ty` into the global pyenv Python (run `pyenv rehash` afterwards). Don't also install it with Mason: Mason's bin directory comes first on Neovim's `PATH`, so its copy would be used instead. `ruff` is in `~/.local/bin`.
 
+`jetls` and `runic` are Julia Pkg apps in `~/.julia/bin`, which `lsp.lua` adds to Neovim's `PATH`. Install or update (needs Julia ≥ 1.12.2; reinstall after upgrading Julia):
+
+```sh
+julia -e 'using Pkg; Pkg.Apps.add("Runic"); Pkg.Apps.add(; url="https://github.com/aviatesk/JETLS.jl", rev="release")'
+```
+
 | Language | Server | Status / notes |
 |----------|--------|----------------|
 | TypeScript | tsc (`tsc --lsp --stdio`) | Enabled; `ts_ls` is commented out |
@@ -110,6 +117,7 @@ Uses the Neovim 0.12 native LSP API (`vim.lsp.config` / `vim.lsp.enable`). Mason
 | Dockerfile | dockerls | |
 | GraphQL | graphql | Also attaches to TS/TSX/JSX |
 | Typst | tinymist | |
+| Julia | jetls | JETLS.jl: diagnostics (unused bindings, undefined names, type errors) and language features. Roots at `Project.toml`. Run `Pkg.instantiate()` in the project first, or JETLS asks to. Still marked experimental upstream |
 | GitHub Actions | gh_actions_ls | YAML files |
 
 ### LSP keymaps (buffer-local, on attach)
@@ -136,6 +144,7 @@ Uses the Neovim 0.12 native LSP API (`vim.lsp.config` / `vim.lsp.enable`). Mason
 | Python | None. Type checking comes from the ty LSP and linting from the ruff LSP |
 | `env` | dotenv_linter |
 | SQL | sqlfluff (configured for Snowflake, disabled) |
+| Julia | None. Diagnostics come from the jetls LSP |
 
 Linting runs on `BufEnter`, `BufWritePost` and `InsertLeave`. Manual trigger: `\lf`.
 
@@ -147,6 +156,7 @@ Linting runs on `BufEnter`, `BufWritePost` and `InsertLeave`. Manual trigger: `\
 | JSON | jq |
 | Python | ruff_fix → ruff_organize_imports → ruff_format |
 | Typst | prettypst |
+| Julia | runic (Runic.jl, no options) |
 | JS / JSX / TS / TSX | biome (project-local binary) |
 | All files | injected-language formatting, trim whitespace |
 
