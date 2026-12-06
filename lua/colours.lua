@@ -63,15 +63,13 @@ require("lualine").setup({
             {
                 "lsp_status",
                 icon = "",
-                ignore_lsp = { "copilot", "GitHub Copilot" },
                 color = "String",
             },
             {
                 function()
-                    local ignored = { copilot = true, ["GitHub Copilot"] = true }
                     local names = {}
                     for name in pairs(lsp_failed) do
-                        if not ignored[name] then names[#names + 1] = name end
+                        names[#names + 1] = name
                     end
                     if #names == 0 then return "" end
                     return " " .. table.concat(names, " ")

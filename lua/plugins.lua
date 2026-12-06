@@ -229,9 +229,6 @@ require("lazy").setup({
     -- Bracketing
     { "tpope/vim-unimpaired" },
 
-    -- Copilot
-    { "github/copilot.vim" },
-
     -- Image viewing (Kitty graphics protocol -- works in Ghostty)
     {
         "folke/snacks.nvim",
@@ -351,7 +348,7 @@ require("lazy").setup({
                 },
             },
             routes = {
-                -- Only show progress messages from ty; hide ruff, Copilot, etc.
+                -- Only show progress messages from ty; hide other servers
                 {
                     filter = {
                         event = "lsp",

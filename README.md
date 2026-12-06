@@ -15,7 +15,7 @@ Leader is the default `\`.
 |------|-------------|--------|
 | Editor options | `lua/options.lua`: absolute line numbers, `termguicolors` off | No `options.lua` |
 | Line number keys | `\l` toggles numbers on/off; `\tl` toggles relative/absolute | `\l` toggles number + relative together |
-| Copilot | `autocomplete.lua` not loaded: no `<C-J>` accept map | `<C-J>` accepts a suggestion |
+| Copilot | Removed (`copilot.vim`, native `copilot` LSP, `autocomplete.lua`) | `copilot.vim` installed; `<C-J>` accepts a suggestion |
 | Python type checking | ty (LSP) | basedpyright (LSP) + mypy (nvim-lint) |
 | Python linting | ruff LSP only | ruff LSP + ruff through nvim-lint |
 | Python formatting | `ruff_fix` → `ruff_organize_imports` → `ruff_format` on save | `ruff_format` only |
@@ -51,7 +51,7 @@ require("images")
 require("csv_freeze")
 ```
 
-The following files exist but are **not loaded**: `ts.lua`, `autocomplete.lua`, `vimtex.lua`, `mcp_servers.lua`.
+The following files exist but are **not loaded**: `ts.lua`, `vimtex.lua`, `mcp_servers.lua`.
 
 ## Structure
 
@@ -76,7 +76,6 @@ The following files exist but are **not loaded**: `ts.lua`, `autocomplete.lua`, 
 | `lua/images.lua` | `:ImageUrl`: view images from URLs |
 | `lua/csv_freeze.lua` | `:CsvFreezeColumn`: frozen leading CSV column(s) |
 | `lua/ts.lua` | Old nvim-treesitter config (not loaded) |
-| `lua/autocomplete.lua` | Copilot `<C-J>` accept map (not loaded) |
 | `lua/vimtex.lua` | vimtex config (not loaded) |
 | `lua/mcp_servers.lua` | mcphub extensions (all commented out) |
 | `after/ftplugin/sql.lua` | Force Tree-sitter active for SQL buffers |
@@ -108,7 +107,6 @@ Uses the Neovim 0.12 native LSP API (`vim.lsp.config` / `vim.lsp.enable`). Mason
 | GraphQL | graphql | Also attaches to TS/TSX/JSX |
 | Typst | tinymist | |
 | GitHub Actions | gh_actions_ls | YAML files |
-| Copilot | copilot | Native LSP client |
 
 ### LSP keymaps (buffer-local, on attach)
 
@@ -169,8 +167,6 @@ nvim-colorizer is installed.
 | X | Active LSPs, failed LSPs (red), active / failed linters, active / failed formatters, encoding, fileformat, filetype |
 | Y | Scroll percentage |
 | Z | Line / column |
-
-Copilot is hidden from the LSP list.
 
 Unfocused windows show a shorter bar: diagnostics and git diff on the left; filetype, scroll percentage and line / column on the right.
 
@@ -233,11 +229,6 @@ Sources: LSP, LuaSnip, then buffer, vim-dadbod-completion.
 | `<C-E>` (insert/select) | Cycle choice node |
 
 ## AI tools
-
-### Copilot
-
-`copilot.vim` is installed and the native `copilot` LSP is enabled.
-`autocomplete.lua` (the `<C-J>` accept map and `copilot_no_tab_map`) is **not loaded** on this branch.
 
 ### Claude Code (`claudecode.nvim`)
 
@@ -379,7 +370,7 @@ Downloads are cached in `stdpath("cache")/image-url`. The file type comes from t
 | lsp_lines | Inline diagnostics |
 | noice.nvim, nvim-notify | UI messages, notifications; LSP progress shown for ty only |
 | snacks.nvim | Image rendering |
-| copilot.vim, claudecode.nvim, mcphub.nvim | AI tools |
+| claudecode.nvim, mcphub.nvim | AI tools |
 | render-markdown, glow.nvim, markdown-preview.nvim | Markdown |
 | mermaid.nvim | Mermaid diagrams |
 | typst-preview.nvim | Live Typst preview |
@@ -397,7 +388,6 @@ Downloads are cached in `stdpath("cache")/image-url`. The file type comes from t
 - `\cf` calls `vim.lsp.buf.formatting()`, which no longer exists in Neovim 0.12. Use format-on-save, or change it to `vim.lsp.buf.format()`.
 - `.env.*` files get the `dotenv` filetype, but `bashls` and `dotenv_linter` are registered for `env`. Neither attaches to those files.
 - In LSP buffers, the buffer-local `<C-k>` (signature help) overrides window-up navigation.
-- Without `autocomplete.lua`, copilot.vim may claim `<Tab>`, which conflicts with the nvim-cmp `<Tab>` mapping.
 
 ## Notes
 

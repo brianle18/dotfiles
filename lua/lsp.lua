@@ -31,7 +31,6 @@ require("mason").setup()
 --         "tinymist",
 --     },
 -- })
-vim.lsp.enable("copilot")
 
 -- LSP configs
 -- TypeScript

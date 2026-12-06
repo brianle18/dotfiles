@@ -17,7 +17,6 @@ require("snippet")
 -- language specific configs
 require("frontend")
 require("languages")
---require("autocomplete")
 require("sql")
 require("images")
 require("csv_freeze")
