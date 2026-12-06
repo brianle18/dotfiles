@@ -75,6 +75,18 @@ vim.lsp.config("ruff", {
 })
 vim.lsp.enable("ruff")
 
+-- Julia
+-- JETLS (linting + language features) and Runic (formatting, via conform) are Julia Pkg apps in ~/.julia/bin
+vim.env.PATH = vim.fn.expand("~/.julia/bin") .. ":" .. vim.env.PATH
+vim.lsp.config("jetls", {
+    cmd = { "jetls", "serve" },
+    filetypes = { "julia" },
+    root_markers = { "Project.toml", ".git" },
+    on_attach = on_attach,
+    capabilities = capabilities,
+})
+vim.lsp.enable("jetls")
+
 -- Lua
 vim.lsp.config("lua_ls", {
     cmd = { "lua-language-server" },

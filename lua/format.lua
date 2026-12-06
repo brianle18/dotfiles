@@ -33,6 +33,7 @@ require("conform").setup({
         json = { "jq" },
         python = { "ruff_fix", "ruff_organize_imports", "ruff_format" },
         typst = { "prettypst" },
+        julia = { "runic" },
         javascript = { "biome" },
         javascriptreact = { "biome" },
         typescript = { "biome" },
